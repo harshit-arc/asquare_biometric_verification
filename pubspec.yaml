@@ -1,0 +1,44 @@
+name: asqaure_biometric_verification
+description: Asqaure biometric verification app
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  uuid: ^4.3.3
+  http: ^1.2.0
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.2.2
+  camera: ^0.10.5+5
+  path_provider: ^2.1.2
+  file_picker: ^8.0.0
+  connectivity_plus: ^6.0.3
+  sqflite: ^2.3.2
+  path: ^1.9.0
+  permission_handler: ^11.0.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  local_auth: ^2.1.6
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/asquare-logo.png
+
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Regular.ttf
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/asquare-logo.png"
+  adaptive_icon_background: "#0B0F2F"
