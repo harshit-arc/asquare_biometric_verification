@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       routes: {
         "/": (context) => SplashScreen(),
         "/login": (context) => const LoginPage(),
-        "/dashboard": (context) => const DashboardPage(),
+        "/dashboard": (context) => DashboardPage(),
         "/candidates": (context) {
           final args = ModalRoute.of(context)!
               .settings.arguments as Map<String, dynamic>;

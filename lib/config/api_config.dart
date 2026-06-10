@@ -1,6 +1,4 @@
 class ApiConfig {
-  static const String baseUrl = 'http://localhost:3000/api';
+  static const String baseUrl =
+      'http://192.168.0.102/api';
 }
-
-  // For real device later: use your PC IP (e.g. http://192.168.1.5:3000/api)
-

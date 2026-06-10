@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 class ApiService {
-  static const String baseUrl = "http://13.233.252.35:3000";
+  static const String baseUrl = "http://192.168.0.100";
   static const _uuid = Uuid();
 
   /* ======================
@@ -20,6 +20,9 @@ class ApiService {
     required String centerCode,
     required String password,
   }) async {
+
+    print("LOGIN URL: $baseUrl/api/auth/center/login");
+
     final response = await http.post(
       Uri.parse("$baseUrl/api/auth/center/login"),
       headers: {"Content-Type": "application/json"},
@@ -28,6 +31,9 @@ class ApiService {
         "password": password,
       }),
     );
+
+    print("STATUS: ${response.statusCode}");
+    print("BODY: ${response.body}");
 
     if (response.statusCode != 200) {
       throw Exception("Invalid center login");
@@ -44,9 +50,11 @@ class ApiService {
     required String centerCode,
     required String shift,
   }) async {
+
     final response = await http.get(
       Uri.parse(
-          "$baseUrl/api/biometric/candidates/$centerCode?shift=$shift"),
+        "$baseUrl/api/biometric/candidates/$centerCode?shift=$shift",
+      ),
       headers: {
         "Authorization": "Bearer $token",
       },
@@ -60,41 +68,41 @@ class ApiService {
   }
 
   /* ======================
-     SAVE BIOMETRIC (BASE64)
+     SAVE BIOMETRIC
   ====================== */
   static Future<void> saveBiometric({
-  required String token,
-  required String rollNo,
-  required String shift,
-  required String photoBase64,
-  required String deviceId,
-}) async {
+    required String token,
+    required String rollNo,
+    required String shift,
+    required String photoBase64,
+    required String deviceId,
+  }) async {
 
-  final response = await http.post(
-    Uri.parse("$baseUrl/api/biometric/save"),
-    headers: {
-      "Authorization": "Bearer $token",
-      "Content-Type": "application/json",
-    },
-    body: jsonEncode({
-      "roll_no": rollNo,
-      "shift": shift,
-      "photo_base64": photoBase64,
-      "device_id": deviceId,
-    }),
-  );
+    final response = await http.post(
+      Uri.parse("$baseUrl/api/biometric/save"),
+      headers: {
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({
+        "roll_no": rollNo,
+        "shift": shift,
+        "photo_base64": photoBase64,
+        "device_id": deviceId,
+      }),
+    );
 
-  print("STATUS CODE: ${response.statusCode}");
-  print("BODY: ${response.body}");
+    print("SAVE STATUS: ${response.statusCode}");
+    print("SAVE BODY: ${response.body}");
 
-  if (response.statusCode == 409) {
-    throw Exception("Already captured");
+    if (response.statusCode == 409) {
+      throw Exception("Already captured");
+    }
+
+    if (response.statusCode != 200) {
+      throw Exception("Biometric save failed");
+    }
   }
-
-  if (response.statusCode != 200) {
-    throw Exception("Biometric save failed");
-  }
-}
 
   /* ======================
      HEARTBEAT
@@ -104,6 +112,7 @@ class ApiService {
     required String deviceId,
     required bool syncing,
   }) async {
+
     await http.post(
       Uri.parse("$baseUrl/api/biometric/heartbeat"),
       headers: {
@@ -120,22 +129,31 @@ class ApiService {
   /* ======================
      ATTENDANCE SUMMARY
   ====================== */
-  static Future<List<dynamic>> getAttendanceSummary({ 
-    required String token,
-    required String centerCode,
-  }) async {
-    final response = await http.get(
-      Uri.parse(
-          "$baseUrl/api/admin/center/$centerCode/shift-attendance"),
-      headers: {
-        "Authorization": "Bearer $token",
-      },
-    );
+  static Future<List<dynamic>> getAttendanceSummary({
+  required String token,
+  required String centerCode,
+}) async {
 
-    if (response.statusCode != 200) {
-      throw Exception("Failed to fetch attendance");
-    }
+  print(
+    "SUMMARY URL: $baseUrl/api/admin/center/$centerCode/shift-attendance",
+  );
 
-    return jsonDecode(response.body)["data"];
+  final response = await http.get(
+    Uri.parse(
+      "$baseUrl/api/biometric/shift-attendance",
+    ),
+    headers: {
+      "Authorization": "Bearer $token",
+    },
+  );
+
+  print("SUMMARY STATUS: ${response.statusCode}");
+  print("SUMMARY BODY: ${response.body}");
+
+  if (response.statusCode != 200) {
+    throw Exception("Failed to fetch attendance");
   }
+
+  return jsonDecode(response.body)["data"];
+}
 }
